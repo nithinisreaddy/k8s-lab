@@ -1,0 +1,8 @@
+- name: Install Flannel CNI
+  become: yes
+  become_user: ansible
+  shell: |
+    kubectl apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel.yml
+  environment:
+    KUBECONFIG: /home/ansible/.kube/config
+  when: inventory_hostname in groups['control']

@@ -1,0 +1,53 @@
+- name: Reset kubeadm
+  shell: kubeadm reset -f || true
+
+- name: Stop kubelet and containerd
+  systemd:
+    name: "{{ item }}"
+    state: stopped
+  loop:
+    - kubelet
+    - containerd
+  ignore_errors: yes
+
+- name: Remove Kubernetes dirs
+  file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/kubernetes
+    - /var/lib/kubelet
+    - /var/lib/etcd
+    - /etc/cni
+    - /opt/cni
+    - /var/lib/cni
+    - /run/flannel
+    - /run/calico
+    - /var/lib/calico
+
+- name: Flush iptables
+  shell: |
+    iptables -F
+    iptables -t nat -F
+    iptables -t mangle -F
+    iptables -X
+  ignore_errors: yes
+
+- name: Delete CNI interfaces
+  shell: |
+    ip link delete cni0 || true
+    ip link delete flannel.1 || true
+    ip link delete cali0 || true
+  ignore_errors: yes
+
+- name: Start containerd and kubelet
+  systemd:
+    name: "{{ item }}"
+    state: started
+  loop:
+    - containerd
+    - kubelet
+
+- name: Reboot node
+  reboot:
+    reboot_timeout: 600

@@ -1,0 +1,26 @@
+---
+# Join worker nodes to cluster
+
+- name: Copy join script from control plane
+  fetch:
+    src: /home/ansible/join.sh
+    dest: /tmp/join.sh
+    flat: yes
+  delegate_to: control
+  run_once: true
+  tags: workers
+
+- name: Copy join script to workers
+  copy:
+    src: /tmp/join.sh
+    dest: /home/ansible/join.sh
+    owner: ansible
+    group: ansible
+    mode: 0755
+  tags: workers
+
+- name: Join cluster
+  command: bash /home/ansible/join.sh
+  args:
+    creates: /etc/kubernetes/kubelet.conf
+  tags: workers

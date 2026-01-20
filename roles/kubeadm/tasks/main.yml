@@ -1,0 +1,34 @@
+---
+# Install Kubernetes components
+
+- name: Add Kubernetes apt key
+  apt_key:
+    url: https://pkgs.k8s.io/core:/stable:/v1.29/deb/Release.key
+    state: present
+  tags: kubeadm
+
+- name: Add Kubernetes repo
+  apt_repository:
+    repo: deb https://pkgs.k8s.io/core:/stable:/v1.29/deb/ /
+    state: present
+  tags: kubeadm
+
+- name: Install kubelet, kubeadm, kubectl
+  apt:
+    name:
+      - kubelet
+      - kubeadm
+      - kubectl
+    state: present
+    update_cache: yes
+  tags: kubeadm
+
+- name: Hold Kubernetes packages
+  dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop:
+    - kubelet
+    - kubeadm
+    - kubectl
+  tags: kubeadm
